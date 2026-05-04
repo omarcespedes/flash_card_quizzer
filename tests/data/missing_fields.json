@@ -1,0 +1,5 @@
+[
+    {"front": "Good card", "back": "Good answer"},
+    {"front": "Missing back field"},
+    {"back": "Missing front field"}
+]

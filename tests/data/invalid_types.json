@@ -1,0 +1,7 @@
+[
+    {"front": "Valid card", "back": "Valid answer"},
+    {"front": 123, "back": "Front is number"},
+    {"front": "Back is null", "back": null},
+    {"front": "", "back": "Front is empty"},
+    {"front": "  ", "back": "Back is whitespace only"}
+]

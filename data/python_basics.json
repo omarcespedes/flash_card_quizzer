@@ -1,0 +1,22 @@
+[
+    {
+        "front": "What keyword is used to define a function in Python?",
+        "back": "def"
+    },
+    {
+        "front": "What built-in function returns the length of a sequence?",
+        "back": "len()"
+    },
+    {
+        "front": "What data type is used to store key-value pairs in Python?",
+        "back": "dict or dictionary"
+    },
+    {
+        "front": "What operator is used for string formatting in Python 3.6+?",
+        "back": "f-strings or f''"
+    },
+    {
+        "front": "What keyword is used to handle exceptions in Python?",
+        "back": "try"
+    }
+]
