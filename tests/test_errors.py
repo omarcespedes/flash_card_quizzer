@@ -2,7 +2,6 @@
 Tests for the errors module.
 """
 
-
 from errors import (
     EmptyDeckError,
     FileNotFoundError,
@@ -68,7 +67,7 @@ class TestInvalidStructureError:
         assert "Unsupported JSON structure: string" in str(error)
         assert (
             error.user_message
-            == 'Unsupported JSON structure. Use either a card array or '
+            == "Unsupported JSON structure. Use either a card array or "
             'an object with a "cards" array.'
         )
         assert error.structure_type == "string"

@@ -77,6 +77,7 @@ class FlashcardError(Exception):
 
 2. **Install dependencies**:
    ```bash
+   source .venv/bin/activate
    pip install -r requirements.txt
    ```
 

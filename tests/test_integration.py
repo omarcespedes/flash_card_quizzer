@@ -96,7 +96,7 @@ class TestCompleteDataLayerWorkflow:
         error = exc_info.value
         assert (
             error.user_message
-            == 'Unsupported JSON structure. Use either a card array or '
+            == "Unsupported JSON structure. Use either a card array or "
             'an object with a "cards" array.'
         )
         # Verify actionable guidance is provided

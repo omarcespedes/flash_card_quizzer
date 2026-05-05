@@ -5,7 +5,7 @@ This module defines user-friendly exceptions that provide clear, actionable
 error messages without exposing technical details or stack traces to end users.
 """
 
-from typing import Optional
+from typing import List, Optional
 
 
 class FlashcardError(Exception):
@@ -50,7 +50,7 @@ class InvalidStructureError(FlashcardError):
     def __init__(self, structure_type: str) -> None:
         technical_msg = f"Unsupported JSON structure: {structure_type}"
         user_msg = (
-            'Unsupported JSON structure. Use either a card array or '
+            "Unsupported JSON structure. Use either a card array or "
             'an object with a "cards" array.'
         )
         super().__init__(technical_msg, user_msg)
@@ -61,7 +61,7 @@ class MissingFieldsError(FlashcardError):
     """Raised when cards are missing required fields."""
 
     def __init__(
-        self, missing_fields: list[str], card_index: Optional[int] = None
+        self, missing_fields: List[str], card_index: Optional[int] = None
     ) -> None:
         fields_str = ", ".join(f'"{field}"' for field in missing_fields)
         if card_index is not None:

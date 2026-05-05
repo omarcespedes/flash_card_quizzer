@@ -7,7 +7,7 @@ patterns that students can learn from and extend.
 
 import json
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 
 class FileHandler:
@@ -47,6 +47,6 @@ class FileHandler:
         if filepath.exists():
             filepath.unlink()
 
-    def list_files(self) -> list[str]:
+    def list_files(self) -> List[str]:
         """List all files in the data directory."""
         return [f.name for f in self.data_dir.iterdir() if f.is_file()]

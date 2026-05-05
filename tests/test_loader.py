@@ -2,7 +2,6 @@
 Tests for the loader module.
 """
 
-
 import pytest
 
 from errors import FileNotFoundError, InvalidJSONError, InvalidStructureError

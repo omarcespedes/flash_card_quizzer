@@ -74,6 +74,7 @@ Modes:
 
     # Stats-only mode
     parser.add_argument(
+        "-s",
         "--stats",
         action="store_true",
         help="Show deck statistics without starting quiz",

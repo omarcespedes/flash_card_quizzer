@@ -5,7 +5,6 @@ Tests for the colors module.
 import os
 from unittest.mock import patch
 
-
 import colors
 
 
