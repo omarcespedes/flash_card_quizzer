@@ -97,7 +97,68 @@ For each AI interaction, create a new entry with the following structure:
 
 **AI Tool Used:** Claude Code
 
-**Prompt/Request:** User provided detailed requirements for implementing data layer with specific deliverables including data models, loader module, validator module, custom exceptions, and comprehensive test suite. Requirements specified support for two JSON formats, friendly error messages without stack traces, and 99% modular architecture.
+**Prompt/Request:**
+```xml
+<instructions>
+    <instruction>Implement only the data layer for now (loading, normalization, and validation).</instruction>
+    <instruction>Use modular architecture with separation of concerns (for example: models, loader, validator, errors, and tests).</instruction>
+    <instruction>All functions must include Python type hints.</instruction>
+    <instruction>Do not print raw Python tracebacks for user-facing errors.</instruction>
+</instructions>
+
+<input_contract>
+    <accepted_formats>
+        <format name="array_format">
+            <example>[{"front": "Capital of France?", "back": "Paris"}]</example>
+            <description>Top-level JSON is an array of card objects.</description>
+        </format>
+        <format name="object_format">
+            <example>{"cards": [{"front": "Capital of France?", "back": "Paris"}]}</example>
+            <description>Top-level JSON is an object containing a "cards" array.</description>
+        </format>
+    </accepted_formats>
+
+    <card_schema>
+        <field name="front" type="string" required="true" />
+        <field name="back" type="string" required="true" />
+    </card_schema>
+</input_contract>
+
+<processing_requirements>
+    <requirement>Read JSON from a file path provided by the caller.</requirement>
+    <requirement>Detect which input format is used and normalize both formats into one internal list of cards.</requirement>
+    <requirement>Validate each card has required fields ("front", "back") and valid string values.</requirement>
+    <requirement>Reject malformed JSON, unsupported top-level structures, missing "cards" key in object format, or invalid card entries.</requirement>
+</processing_requirements>
+
+<error_handling>
+    <requirement>Handle all expected failures gracefully with friendly, actionable messages.</requirement>
+    <requirement>No raw traceback output should be shown to end users.</requirement>
+    <friendly_messages>
+        <message code="file_not_found">Could not find the JSON file. Please verify the path and try again.</message>
+        <message code="invalid_json">The file is not valid JSON. Please fix formatting and try again.</message>
+        <message code="invalid_structure">Unsupported JSON structure. Use either a card array or an object with a "cards" array.</message>
+        <message code="missing_fields">One or more cards are missing required fields: "front" and "back".</message>
+        <message code="invalid_field_type">Card fields "front" and "back" must be non-empty strings.</message>
+    </friendly_messages>
+</error_handling>
+
+<deliverables>
+    <deliverable>Data model for a flashcard entity.</deliverable>
+    <deliverable>Loader function/module to read and parse JSON file input.</deliverable>
+    <deliverable>Validator function/module for schema and content checks.</deliverable>
+    <deliverable>Normalization logic that outputs a single internal structure from both accepted input formats.</deliverable>
+    <deliverable>Custom exception/error types for friendly user-facing failures.</deliverable>
+    <deliverable>Pytest suite covering valid inputs, invalid JSON, missing fields, wrong types, and unsupported structures.</deliverable>
+</deliverables>
+
+<acceptance_criteria>
+    <criterion>Both accepted JSON formats load successfully into the same internal representation.</criterion>
+    <criterion>Malformed JSON and schema violations produce friendly messages without stack traces.</criterion>
+    <criterion>Code is modular and fully type-annotated.</criterion>
+    <criterion>Tests validate positive and negative scenarios for ingestion and validation.</criterion>
+</acceptance_criteria>
+```
 
 **AI Response:** Claude implemented a complete modular data layer with:
 - Immutable `Flashcard` and `FlashcardDeck` data models with validation
@@ -114,6 +175,12 @@ For each AI interaction, create a new entry with the following structure:
 - Added extensive validation for edge cases (empty strings, whitespace, invalid types)
 - Created test data files for all scenarios including malformed JSON and invalid structures
 - Added Unicode support and temporary file testing
+
+**Code Improvements I Suggested:**
+
+Issue found: The initial JSON error handling implementation was too generic and didn't properly catch and reclassify all error scenarios.
+Change made: I requested improvements to add more specific error catching logic that properly handles edge cases like empty files, malformed JSON structures, and invalid field types.
+Reasoning: Better error handling ensures users receive appropriate error messages for each specific failure scenario, improving the user experience and making the application more robust.
 
 **Reasoning:** 
 - Modular design enables maintainability and testability
@@ -139,13 +206,91 @@ For each AI interaction, create a new entry with the following structure:
 
 **AI Tool Used:** Claude Code
 
-**Prompt/Request:** User provided detailed XML requirements specifying:
-- Strategy pattern for quiz modes with abstract base class and concrete implementations
-- Factory pattern for mode instantiation with validation
-- QuizEngine orchestration class for session lifecycle management
-- Session tracking with statistics generation (accuracy, missed terms)
-- Comprehensive test suite with 80%+ coverage
-- Full type hints and error handling
+**Prompt/Request:**
+```xml
+<instructions>
+    <instruction>Implement the quiz engine layer that orchestrates quiz sessions using the data layer.</instruction>
+    <instruction>Use the Strategy pattern for different quiz modes (sequential, random, adaptive).</instruction>
+    <instruction>Use the Factory pattern to create quiz mode instances.</instruction>
+    <instruction>Maintain the modular architecture with separation of concerns.</instruction>
+    <instruction>All functions must include Python type hints.</instruction>
+    <instruction>Do not print raw Python tracebacks for user-facing errors.</instruction>
+</instructions>
+
+<quiz_modes>
+    <mode name="sequential">
+        <description>Present cards in the order they appear in the deck.</description>
+        <behavior>No shuffling, predictable order for systematic study.</behavior>
+    </mode>
+    
+    <mode name="random">
+        <description>Present cards in random order with optional seed for reproducibility.</description>
+        <behavior>Shuffle deck at start, each card shown exactly once.</behavior>
+    </mode>
+    
+    <mode name="adaptive">
+        <description>Prioritize incorrectly answered cards for additional review.</description>
+        <behavior>
+            - Start with all cards in random order
+            - Incorrect answers go to back of queue for re-review
+            - Correct answers are removed from rotation
+            - Session ends when all cards answered correctly at least once
+        </behavior>
+    </mode>
+</quiz_modes>
+
+<architecture_patterns>
+    <strategy_pattern>
+        <requirement>Abstract base class QuizMode with common interface.</requirement>
+        <requirement>Concrete implementations for each quiz mode.</requirement>
+        <requirement>Common methods: initialize_session(), next_card(), record_result(), is_complete().</requirement>
+    </strategy_pattern>
+    
+    <factory_pattern>
+        <requirement>QuizModeFactory class to create mode instances.</requirement>
+        <requirement>Support mode creation by string name with validation.</requirement>
+        <requirement>Handle invalid mode names with friendly error messages.</requirement>
+    </factory_pattern>
+</architecture_patterns>
+
+<quiz_engine>
+    <responsibility>Orchestrate the entire quiz session flow.</responsibility>
+    <functionality>
+        <function>Load and validate flashcard deck.</function>
+        <function>Create and configure quiz mode via factory.</function>
+        <function>Manage quiz session lifecycle (start, progress tracking, end).</function>
+        <function>Handle user answers and update mode state.</function>
+        <function>Generate session statistics and summaries.</function>
+    </functionality>
+</quiz_engine>
+
+<session_tracking>
+    <tracked_data>
+        <metric>Total questions answered</metric>
+        <metric>Correct answers count</metric>
+        <metric>Accuracy percentage</metric>
+        <metric>List of missed terms for review</metric>
+        <metric>Session duration (optional)</metric>
+    </tracked_data>
+</session_tracking>
+
+<deliverables>
+    <deliverable>Abstract QuizMode base class with common interface.</deliverable>
+    <deliverable>Concrete quiz mode implementations (Sequential, Random, Adaptive).</deliverable>
+    <deliverable>QuizModeFactory class for mode instantiation.</deliverable>
+    <deliverable>QuizEngine orchestration class.</deliverable>
+    <deliverable>Session tracking and statistics generation.</deliverable>
+    <deliverable>Comprehensive test suite with 80%+ coverage.</deliverable>
+</deliverables>
+
+<acceptance_criteria>
+    <criterion>All quiz modes work correctly with identical deck input.</criterion>
+    <criterion>Adaptive mode properly prioritizes incorrect answers for review.</criterion>
+    <criterion>Factory pattern properly validates and creates mode instances.</criterion>
+    <criterion>Session statistics accurately track progress and missed terms.</criterion>
+    <criterion>Code maintains modular architecture and type safety.</criterion>
+</acceptance_criteria>
+```
 
 **AI Response:** Claude implemented a complete quiz engine system with:
 - Abstract `QuizMode` base class with `initialize_session()`, `next_card()`, `record_result()`, `is_complete()` interface
@@ -155,12 +300,26 @@ For each AI interaction, create a new entry with the following structure:
 - Comprehensive test suite with 63 tests achieving 95% coverage
 - Complete integration testing across all modes and factory validation
 
+**Bug Fixes Requested by Me:** After testing the initial implementation, I discovered two critical bugs in adaptive mode and requested AI to make targeted fixes:
+
+1. **Progress Counter Overflow Bug**: I identified that the progress counter (e.g., "Question 3/5") was incrementing on every card attempt rather than unique cards encountered. When adaptive mode retried failed cards, the counter would exceed the total deck size, incorrectly displaying "Question 7/5" for a 5-card deck. I requested AI to fix this.
+   - **AI's Fix**: Modified progress tracking to count unique card IDs attempted in the session rather than total attempts. The counter now accurately reflects how many distinct cards the user has encountered.
+
+2. **Duplicate Missed Terms Bug**: I discovered that the missed terms list (cards never answered correctly) was storing duplicate entries when a user failed a card multiple times in adaptive mode. I asked AI to eliminate these duplicates.
+   - **AI's Fix**: Enhanced session summary logic to only include cards that were never answered correctly, using set-based deduplication to eliminate duplicates from the missed terms report.
+
 **Changes Made:** 
-- Fixed AdaptiveMode test logic for immediate card review prioritization
-- Enhanced session statistics to track missed terms for review
+- Implemented fixes for both adaptive mode bugs as I requested (progress tracking and missed terms deduplication)
+- Enhanced session statistics to accurately track missed terms for review
 - Added random seed support for reproducible testing
 - Implemented proper error handling for invalid mode names
 - Added integration tests connecting quiz engine with data layer
+
+**Code Improvements I Suggested:**
+
+Issue found: The session summary was not consistently deduplicating missed terms across multiple retry attempts in adaptive mode.
+Change made: I suggested implementing set-based deduplication in the session summary to ensure each card appears only once in the missed terms list, regardless of how many times it was failed.
+Reasoning: This prevents duplicate entries in the user's review list and makes the summary clearer and more actionable for users studying the material again.
 
 **Reasoning:** 
 - Strategy pattern enables easy addition of new quiz modes without modifying existing code
@@ -186,13 +345,81 @@ For each AI interaction, create a new entry with the following structure:
 
 **AI Tool Used:** Claude Code
 
-**Prompt/Request:** User provided comprehensive XML requirements specifying:
-- Professional CLI with argparse (-f/--file, -m/--mode, --stats, --seed arguments)
-- Cross-platform colored terminal output with ANSI escape sequences
-- Graceful handling of exit commands, Ctrl+C interrupts, and EOF scenarios
-- Complete integration of data layer and quiz engine
-- User-friendly error messages without technical details
-- Interactive quiz flow with progress indicators and session summaries
+**Prompt/Request:**
+```xml
+<instructions>
+    <instruction>Build the command-line interface and user interaction layer.</instruction>
+    <instruction>Integrate all previous layers (data, quiz engine) into a cohesive CLI application.</instruction>
+    <instruction>Provide colored terminal output for better user experience.</instruction>
+    <instruction>Handle all user input scenarios gracefully (exit commands, interrupts, errors).</instruction>
+    <instruction>Use argparse for professional command-line argument parsing.</instruction>
+    <instruction>Maintain modular architecture and comprehensive error handling.</instruction>
+</instructions>
+
+<cli_requirements>
+    <argument_parser>
+        <argument name="file" short="-f" long="--file" required="true">Path to flashcard JSON file</argument>
+        <argument name="mode" short="-m" long="--mode" default="sequential" choices="sequential,random,adaptive">Quiz mode selection</argument>
+        <argument name="stats" long="--stats" action="store_true">Show deck statistics without starting quiz</argument>
+        <argument name="seed" long="--seed" type="int">Random seed for reproducible random mode</argument>
+    </argument_parser>
+    
+    <validation>
+        <requirement>Verify file exists and is readable</requirement>
+        <requirement>Validate mode selection against supported modes</requirement>
+        <requirement>Provide helpful error messages for invalid arguments</requirement>
+    </validation>
+</cli_requirements>
+
+<user_interaction>
+    <quiz_flow>
+        <step>Display current question with progress indicator</step>
+        <step>Accept user answer input</step>
+        <step>Provide immediate feedback (correct/incorrect with colors)</step>
+        <step>Show progress updates periodically</step>
+        <step>Display final session summary with statistics</step>
+    </quiz_flow>
+    
+    <exit_handling>
+        <scenario>User types 'exit' - graceful shutdown with partial results</scenario>
+        <scenario>Ctrl+C interrupt - clean shutdown with appropriate exit code</scenario>
+        <scenario>EOF/pipe closure - handle as exit request</scenario>
+    </exit_handling>
+    
+    <color_scheme>
+        <success_color>Green for correct answers and positive messages</success_color>
+        <error_color>Red for incorrect answers and errors</error_color>
+        <info_color>Blue for questions and informational text</info_color>
+        <warning_color>Yellow for warnings and attention items</warning_color>
+        <support>Cross-platform color support with graceful fallback</support>
+    </color_scheme>
+</user_interaction>
+
+<integration_requirements>
+    <requirement>Seamlessly integrate data layer for deck loading</requirement>
+    <requirement>Use quiz engine for session management</requirement>
+    <requirement>Handle all errors from underlying layers gracefully</requirement>
+    <requirement>Provide user-friendly error messages without technical details</requirement>
+    <requirement>Support both interactive and batch usage scenarios</requirement>
+</integration_requirements>
+
+<deliverables>
+    <deliverable>Cross-platform colors module with ANSI escape sequences</deliverable>
+    <deliverable>Complete CLI argument parser with validation</deliverable>
+    <deliverable>Interactive user input loop with exit handling</deliverable>
+    <deliverable>Integration layer connecting all components</deliverable>
+    <deliverable>Updated main.py as complete CLI application</deliverable>
+    <deliverable>Comprehensive test suite for CLI components</deliverable>
+</deliverables>
+
+<acceptance_criteria>
+    <criterion>CLI handles all argument combinations correctly</criterion>
+    <criterion>User interaction supports graceful exit scenarios</criterion>
+    <criterion>Color output works across different terminals with fallback</criterion>
+    <criterion>Integration properly handles errors from all layers</criterion>
+    <criterion>Application provides professional user experience</criterion>
+</acceptance_criteria>
+```
 
 **AI Response:** Claude implemented a complete CLI application with:
 - `colors.py` module with cross-platform ANSI color support and graceful fallback
@@ -209,6 +436,12 @@ For each AI interaction, create a new entry with the following structure:
 - Created professional user experience with progress bars and colored feedback
 - Fixed integration issues between CLI and interaction layers
 - Added test coverage for all user input scenarios and error conditions
+
+**Code Improvements I Suggested:**
+
+Issue found: The README documented a `-s` short alias for the `--stats` argument, but the argparse configuration only registered `--stats`, causing the documented short option to fail.
+Change made: I identified this discrepancy and requested that AI add `-s` as a positional argument in the `add_argument` call to properly register the short alias.
+Reasoning: Documentation and implementation must match exactly. Users copying options directly from documentation would otherwise encounter errors, eroding trust in the application. This ensures the CLI behaves exactly as documented.
 
 **Reasoning:** 
 - Professional CLI experience requires proper argument validation and help messages
